@@ -161,36 +161,49 @@ export function QuickViewModal({ product, onClose, onAddToBag }: QuickViewModalP
           </div>
 
           {/* Quantity + Add Action */}
-          <div className="pt-4 border-t border-hairline flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="flex items-center justify-between border border-hairline-strong px-2 h-12 sm:w-32 shrink-0">
+          <div className="pt-4 border-t border-hairline space-y-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="flex items-center justify-between border border-hairline-strong px-2 h-12 sm:w-32 shrink-0">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className="w-8 h-8 flex items-center justify-center text-stone hover:text-brass transition-colors cursor-pointer"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="text-sm font-medium text-ivory tabular-nums">{quantity}</span>
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                  className="w-8 h-8 flex items-center justify-center text-stone hover:text-brass transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
               <button
                 type="button"
-                aria-label="Decrease quantity"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="w-8 h-8 flex items-center justify-center text-stone hover:text-brass transition-colors cursor-pointer"
+                onClick={() => {
+                  onAddToBag(product, activeFormat, quantity);
+                  onClose();
+                }}
+                className="flex-1 h-12 px-6 bg-brass hover:bg-brass-hover text-obsidian text-[11px] font-bold uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Minus className="w-3.5 h-3.5" />
-              </button>
-              <span className="text-sm font-medium text-ivory tabular-nums">{quantity}</span>
-              <button
-                type="button"
-                aria-label="Increase quantity"
-                onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-                className="w-8 h-8 flex items-center justify-center text-stone hover:text-brass transition-colors cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
+                Add to Bag · <span className="tabular-nums">{formatCurrency(lineTotal)}</span>
               </button>
             </div>
-
             <button
               type="button"
               onClick={() => {
-                onAddToBag(product, activeFormat, quantity);
+                const targetId = product.id;
                 onClose();
+                window.location.hash = `#/product/${targetId}`;
               }}
-              className="flex-1 h-12 px-6 bg-brass hover:bg-brass-hover text-obsidian text-[11px] font-bold uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap"
+              className="w-full text-center text-[10px] font-medium uppercase tracking-[0.18em] text-stone hover:text-brass transition-colors cursor-pointer py-1"
             >
-              Add to Bag · <span className="tabular-nums">{formatCurrency(lineTotal)}</span>
+              View Full Blend Details &amp; Reviews →
             </button>
           </div>
         </div>

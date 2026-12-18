@@ -1,17 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Minus, Plus, Trash2, X, CheckCircle2, ArrowRight } from 'lucide-react';
+import { useEffect } from 'react';
+import { Minus, Plus, Trash2, X, ArrowRight } from 'lucide-react';
 import { formatCurrency } from '../data/cigars';
+import { BagItem } from '../types/store';
+import { navigateTo } from '../lib/router';
 import { CigarImage } from './BrandMark';
 
-export interface BagItem {
-  key: string;
-  productId: string;
-  name: string;
-  image: string;
-  formatLabel: string;
-  unitPrice: number;
-  quantity: number;
-}
+export type { BagItem } from '../types/store';
 
 interface BagDrawerProps {
   open: boolean;
@@ -19,7 +13,6 @@ interface BagDrawerProps {
   onClose: () => void;
   onUpdateQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
-  onClearBag: () => void;
 }
 
 export function BagDrawer({
@@ -28,15 +21,9 @@ export function BagDrawer({
   onClose,
   onUpdateQty,
   onRemove,
-  onClearBag,
 }: BagDrawerProps) {
-  const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
-
   useEffect(() => {
-    if (!open) {
-      setConfirmedOrderId(null);
-      return;
-    }
+    if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -56,10 +43,9 @@ export function BagDrawer({
   const shippingCost = subtotal === 0 || remaining === 0 ? 0 : 9;
   const total = subtotal + shippingCost;
 
-  const handleCheckout = () => {
-    const code = `HC-${Math.floor(1000 + Math.random() * 9000)}`;
-    setConfirmedOrderId(code);
-    onClearBag();
+  const handleProceedToCheckout = () => {
+    onClose();
+    navigateTo('/checkout');
   };
 
   return (
@@ -96,41 +82,23 @@ export function BagDrawer({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto px-6 py-6">
-          {confirmedOrderId ? (
-            <div className="h-full flex flex-col items-center justify-center text-center py-10">
-              <CheckCircle2 className="w-10 h-10 text-brass mb-4" strokeWidth={1.5} />
-              <p className="text-[10px] uppercase tracking-[0.22em] text-brass">
-                Order {confirmedOrderId} Reserved
-              </p>
-              <h3 className="mt-2 font-editorial text-2xl text-ivory">
-                Thank you for settling in.
-              </h3>
-              <p className="mt-3 font-editorial text-sm leading-relaxed text-stone max-w-xs">
-                This storefront is a prototype preview—no payment has been charged and no shipment
-                will be dispatched.
-              </p>
-              <button
-                type="button"
-                onClick={onClose}
-                className="mt-8 px-6 py-3 border border-brass text-brass hover:bg-brass hover:text-obsidian text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer"
-              >
-                Return to Collection
-              </button>
-            </div>
-          ) : items.length === 0 ? (
+          {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12">
               <p className="font-editorial text-lg text-ivory">Your bag is currently empty.</p>
               <p className="mt-2 font-editorial text-sm text-ash max-w-[260px]">
                 Pick a single stick for tonight or reserve the curated three-cigar sampler.
               </p>
-              <a
-                href="#collection"
-                onClick={onClose}
-                className="mt-7 inline-flex items-center gap-2 pb-1.5 border-b border-brass text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory hover:text-brass transition-colors"
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  navigateTo('/shop');
+                }}
+                className="mt-7 inline-flex items-center gap-2 pb-1.5 border-b border-brass text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory hover:text-brass transition-colors cursor-pointer"
               >
                 Browse the Collection
                 <ArrowRight className="w-3.5 h-3.5" />
-              </a>
+              </button>
             </div>
           ) : (
             <div className="space-y-5">
@@ -164,20 +132,35 @@ export function BagDrawer({
                   key={item.key}
                   className="flex gap-4 pb-5 border-b border-hairline last:border-b-0"
                 >
-                  <div className="w-20 h-24 bg-charcoal shrink-0 overflow-hidden border border-hairline">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      navigateTo(`/product/${item.productId}`);
+                    }}
+                    className="w-20 h-24 bg-charcoal shrink-0 overflow-hidden border border-hairline hover:border-brass transition-colors cursor-pointer"
+                    aria-label={`View ${item.name}`}
+                  >
                     <CigarImage
                       src={item.image}
                       alt={item.name}
                       fallbackLabel={item.name}
                       className="w-full h-full object-cover"
                     />
-                  </div>
+                  </button>
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-editorial text-[15px] text-ivory leading-snug">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            navigateTo(`/product/${item.productId}`);
+                          }}
+                          className="text-left font-editorial text-[15px] text-ivory hover:text-brass transition-colors leading-snug cursor-pointer"
+                        >
                           {item.name}
-                        </h3>
+                        </button>
                         <button
                           type="button"
                           onClick={() => onRemove(item.key)}
@@ -226,7 +209,7 @@ export function BagDrawer({
         </div>
 
         {/* Footer */}
-        {!confirmedOrderId && items.length > 0 && (
+        {items.length > 0 && (
           <div className="px-6 py-5 border-t border-hairline bg-charcoal space-y-3">
             <div className="space-y-1.5 text-xs">
               <div className="flex justify-between text-stone">
@@ -251,10 +234,10 @@ export function BagDrawer({
 
             <button
               type="button"
-              onClick={handleCheckout}
+              onClick={handleProceedToCheckout}
               className="w-full h-12 bg-brass hover:bg-brass-hover text-obsidian text-[11px] font-bold uppercase tracking-[0.18em] transition-colors cursor-pointer"
             >
-              Reserve Prototype Order
+              Proceed to Checkout
             </button>
             <p className="text-[10px] text-center text-ash leading-relaxed">
               Adults 21+ only · Storefront preview, no real charge is made.
