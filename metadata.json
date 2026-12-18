@@ -1,0 +1,6 @@
+{
+  "name": "Hitman Cigars",
+  "description": "A considered collection of small-batch cigars made for taking your time. Chicago spirit, after-hours pace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

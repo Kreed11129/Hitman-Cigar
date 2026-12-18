@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0b0a08;
+  --color-charcoal: #14120e;
+  --color-surface: #181510;
+  --color-brass: #d7b26a;
+  --color-brass-hover: #e2c282;
+  --color-brass-muted: #9f844e;
+  --color-ivory: #f0eae0;
+  --color-stone: #c7bfb2;
+  --color-ash: #8d8476;
+  --color-hairline: #2a241b;
+  --color-hairline-strong: #41382a;
+
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #0b0a08;
+    color: #f0eae0;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #0b0a08;
+    color: #f0eae0;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #d7b26a;
+    color: #0b0a08;
+  }
+
+  :focus-visible {
+    outline: 1px solid #d7b26a;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.005em;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0a08;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2a241b;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #41382a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
